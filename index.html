@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#d97757" />
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
     :root { --bg: #f6efe6; --surface: #fffcf7; --text: #2c2119; --muted: #756253; --accent: #d97757; --accent-soft: rgba(217,119,87,0.15); --border: #e5d8c8; --radius: 20px; --anchor-color: var(--text); }
     body[data-brand="pebble"] { --accent: #d97757; --accent-soft: rgba(217,119,87,0.15); --radius: 22px; }
@@ -25,7 +26,7 @@
     body.zen-mode header, body.zen-mode #input-card, body.zen-mode #ui-sub, body.zen-mode .box { display: none !important; }
     body.zen-mode main { max-width: 780px; margin-top: 24px; }
     #progress-bar { position: fixed; top: 0; left: 0; height: 4px; width: 0%; background: var(--accent); z-index: 999; }
-        header { max-width: 940px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    header { max-width: 940px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800; }
     .logo-dot { width: 34px; height: 34px; background: var(--accent); color: #fff; border-radius: 50%; display: grid; place-items: center; }
     .pills { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 99px; border: 1px solid var(--border); flex-wrap: wrap; }
@@ -45,7 +46,7 @@
     input[type="range"] { accent-color: var(--accent); cursor: pointer; width: 120px; }
         #reader-card { display: none; }
     #reader-output { font-size: 1.2rem; line-height: 1.95; }
-    #reader-output.serif-font, #reader-output.serif-font p, #reader-output.serif-font b, #reader-output.serif-font span { font-family: 'Merriweather', 'Amiri', serif !important; }
+    #reader-output.serif-font, #reader-output.serif-font p, #reader-output.serif-font b, #reader-output.serif-font span { font-family: 'Amiri', 'Merriweather', Georgia, serif !important; }
     #reader-output.dyslexia { letter-spacing: 0.08em; word-spacing: 0.25em; line-height: 2.3; }
     #reader-output p { margin-bottom: 1.2em; padding: 8px 12px; border-radius: 10px; cursor: pointer; transition: 0.18s; }
     #reader-output p.starred { border-inline-start: 4px solid var(--accent); background: var(--accent-soft); opacity: 1 !important; }
@@ -53,10 +54,7 @@
     .spotlight p.focused { opacity: 1; background: var(--accent-soft); }
     .b-bold { font-weight: 700; color: var(--anchor-color); }
     .b-dim { font-weight: 400; opacity: 0.72; }
-    .beeline-on .g-0, .beeline-on .g-0 b { color: #2563eb !important; }
-    .beeline-on .g-1, .beeline-on .g-1 b { color: #7c3aed !important; }
-    .beeline-on .g-2, .beeline-on .g-2 b { color: #d97757 !important; }
-    .beeline-on .g-3, .beeline-on .g-3 b { color: #0f766e !important; }
+    .beeline-on .b-dim { color: #6366f1 !important; opacity: 0.92; }
     .spoken-word { background: var(--accent); color: #fff !important; border-radius: 4px; padding: 0 3px; }
     .ink-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
     .ink-dot.active { transform: scale(1.2); border-color: var(--text); }
@@ -97,7 +95,7 @@
     <div class="card" id="input-card">
       <div class="row">
         <button type="button" class="btn" id="paste-btn">⚡ Instant Paste & Read</button>
-        <label class="btn btn-soft" style="cursor:pointer;"><span id="upload-txt">📄 Upload PDF / TXT</span><input type="file" id="file-btn" accept=".txt,.pdf" hidden /></label>
+        <label class="btn btn-soft" style="cursor:pointer;"><span id="upload-txt">📄 Upload PDF / EPUB / TXT</span><input type="file" id="file-btn" accept=".txt,.pdf,.epub" hidden /></label>
         <button type="button" class="btn btn-soft" id="sample-btn">✨ Try Sample Text</button>
       </div>
       <textarea id="raw-text" placeholder="Paste any article, website link (https://...), or book text here..."></textarea>
@@ -128,11 +126,11 @@
           <button type="button" class="pill" id="font-dec">A-</button>
           <button type="button" class="pill" id="font-inc">A+</button>
           <button type="button" class="pill" id="tts-btn">🔊 Listen</button>
+          <button type="button" class="pill" id="voice-gender" title="Switch Speaker Voice">👩</button>
           <select id="ambient-select" class="lang-select" style="padding:4px 9px; font-size:0.78rem;">
             <option value="off">🎧 Sound: Off</option>
             <option value="brown">🌊 Brown Noise</option>
             <option value="pink">🌿 Pink Noise</option>
-            <option value="green">🍃 Green Noise</option>
             <option value="rain">🌧 Soft Rain</option>
             <option value="fire">🔥 Fireplace</option>
             <option value="ocean">🏖 Ocean Waves</option>
@@ -180,27 +178,31 @@
     <script>
     const brands = { pebble: { name: "Pebble", icon: "●" }, kestrel: { name: "Kestrel", icon: "✦" }, lighthouse: { name: "Lighthouse", icon: "☀" } };
     const i18n = {
-      en: { dir: "ltr", sub: "Zero-friction bionic reading & focus ruler built for ADHD minds. Paste text, a link, or upload a file.", paste: "⚡ Instant Paste & Read", upload: "📄 Upload PDF / TXT", sample: "✨ Try Sample Text", ph: "Paste any article, website link (https://...), or book text here...", bio: "Bionic", size: "Size", start: "Start Focus Read →", tipT: "💛 100% Free & Ad-Free for ADHD Minds", tipD: "Built to make reading effortless for everyone, everywhere.", tipB: "Support via USDT / USDC" },
-      ar: { dir: "rtl", sub: "قارئ بيوني ومسطرة تركيز مصممة لعقول ADHD بلا تشتت. الصق نصاً أو رابط مقال أو ارفع ملف PDF.", paste: "⚡ لصق وقراءة فوراً", upload: "📄 رفع PDF / نص", sample: "✨ تجربة نص جاهز", ph: "الصق هنا أي مقال طويل أو رابط موقع (https://...) أو فصل كتاب...", bio: "التظليل", size: "الخط", start: "ابدأ القراءة المركزة ←", tipT: "💛 مجاني 100% وبدون إعلانات لعقول ADHD", tipD: "صُمم لتسهيل القراءة والتركيز للجميع في كل مكان.", tipB: "دعم عبر USDT / USDC" },
-      es: { dir: "ltr", sub: "Lectura biónica y regla de enfoque para mentes TDAH. Pega texto, un enlace o sube un archivo.", paste: "⚡ Pegar y Leer", upload: "📄 Subir PDF / TXT", sample: "✨ Texto de Prueba", ph: "Pega cualquier artículo, enlace web (https://...) o texto aquí...", bio: "Biónico", size: "Tamaño", start: "Iniciar Lectura →", tipT: "💛 100% Gratis y sin anuncios", tipD: "Creado para hacer la lectura fácil para todos.", tipB: "Apoyar con USDT / USDC" },
-      fr: { dir: "ltr", sub: "Lecture bionique et règle de concentration pour esprits TDAH. Collez un texte, un lien ou un fichier.", paste: "⚡ Coller et Lire", upload: "📄 Importer PDF / TXT", sample: "✨ Texte Exemple", ph: "Collez un article, un lien web (https://...) ou un texte ici...", bio: "Bionique", size: "Taille", start: "Lire maintenant →", tipT: "💛 100% Gratuit et sans publicité", tipD: "Conçu pour rendre la lecture fluide pour tous.", tipB: "Soutenir via USDT / USDC" },
-      de: { dir: "ltr", sub: "Bionisches Lesen und Fokus-Lineal für ADHS-Köpfe. Text, Link einfügen oder PDF hochladen.", paste: "⚡ Einfügen & Lesen", upload: "📄 PDF / TXT laden", sample: "✨ Beispieltext", ph: "Artikel, Weblink (https://...) oder Buchtext hier einfügen...", bio: "Bionisch", size: "Größe", start: "Fokus-Lesen starten →", tipT: "💛 100% Kostenlos & Werbefrei", tipD: "Entwickelt für müheloses Lesen überall.", tipB: "Unterstützen via USDT" },
-      pt: { dir: "ltr", sub: "Leitura biônica e régua de foco para mentes TDAH. Cole texto, link ou envie um arquivo.", paste: "⚡ Colar e Ler", upload: "📄 Enviar PDF / TXT", sample: "✨ Texto Exemplo", ph: "Cole qualquer artigo, link (https://...) ou texto aqui...", bio: "Biônico", size: "Tamanho", start: "Iniciar Leitura →", tipT: "💛 100% Gratuito e sem anúncios", tipD: "Feito para tornar a leitura leve para todos.", tipB: "Apoiar via USDT / USDC" },
-      it: { dir: "ltr", sub: "Lettura bionica e righello di messa a fuoco per menti ADHD. Incolla testo, link o carica un file.", paste: "⚡ Incolla e Leggi", upload: "📄 Carica PDF / TXT", sample: "✨ Testo di Prova", ph: "Incolla un articolo, link web (https://...) o testo qui...", bio: "Bionico", size: "Dimensione", start: "Inizia Lettura →", tipT: "💛 100% Gratuito e senza pubblicità", tipD: "Creato per rendere la lettura semplice per tutti.", tipB: "Supporta con USDT" },
-      tr: { dir: "ltr", sub: "DEHB zihinleri için biyonik okuma ve odak cetveli. Metin, bağlantı yapıştırın veya dosya yükleyin.", paste: "⚡ Yapıştır ve Oku", upload: "📄 PDF / TXT Yükle", sample: "✨ Örnek Metin", ph: "Makale, web bağlantısı (https://...) veya metni buraya yapıştırın...", bio: "Biyonik", size: "Boyut", start: "Odak Okumayı Başlat →", tipT: "💛 %100 Ücretsiz ve Reklamsız", tipD: "Herkes için kolay okuma sağlamak amacıyla tasarlandı.", tipB: "USDT / USDC ile Destek" },
-      ru: { dir: "ltr", sub: "Бионическое чтение и линейка фокуса для СДВГ. Вставьте текст, ссылку или загрузите файл.", paste: "⚡ Вставить и читать", upload: "📄 Загрузить PDF / TXT", sample: "✨ Пример текста", ph: "Вставьте статью, ссылку (https://...) или текст книги...", bio: "Бионика", size: "Размер", start: "Начать чтение →", tipT: "💛 100% Бесплатно и без рекламы", tipD: "Создано для легкого и комфортного чтения.", tipB: "Поддержать USDT" },
-      hi: { dir: "ltr", sub: "ADHD मस्तिष्क के लिए बायोनिक रीडिंग और फोकस रूलर। टेक्स्ट, लिंक पेस्ट करें या फ़ाइल अपलोड करें।", paste: "⚡ पेस्ट करें और पढ़ें", upload: "📄 PDF / TXT अपलोड", sample: "✨ नमूना पाठ", ph: "कोई भी लेख, वेबसाइट लिंक (https://...) या किताब का पाठ यहाँ पेस्ट करें...", bio: "बायोनिक", size: "आकार", start: "पढ़ना शुरू करें →", tipT: "💛 100% निःशुल्क और विज्ञापन-मुक्त", tipD: "सभी के लिए पढ़ना आसान बनाने के लिए निर्मित।", tipB: "USDT से सहयोग करें" },
-      ja: { dir: "ltr", sub: "ADHDの脳のためのバイオニック読書＆フォーカスルーラー。テキスト、URL貼り付け、PDF対応。", paste: "⚡ 貼り付けて読む", upload: "📄 PDF / TXT 読込", sample: "✨ サンプル文", ph: "記事、Webリンク (https://...)、またはテキストを貼り付け...", bio: "強調度", size: "文字サイズ", start: "集中読書を開始 →", tipT: "💛 100% 無料・広告なし", tipD: "すべての人に快適な読書体験を。", tipB: "USDT / USDC で支援" },
-      ko: { dir: "ltr", sub: "ADHD 두뇌를 위한 바이오닉 리딩 및 집중 눈금자. 텍스트, 링크 붙여넣기 또는 파일 업로드.", paste: "⚡ 붙여넣고 읽기", upload: "📄 PDF / TXT 업로드", sample: "✨ 샘플 텍스트", ph: "기사, 웹 링크 (https://...) 또는 책 내용을 여기에 붙여넣으세요...", bio: "강조 강도", size: "글자 크기", start: "집중 읽기 시작 →", tipT: "💛 100% 무료 및 광고 없음", tipD: "모두를 위한 편안한 독서를 위해 만들어졌습니다.", tipB: "USDT / USDC 후원" }
+      en: { dir: "ltr", sub: "Zero-friction bionic reading & focus ruler built for ADHD minds. Paste text, a link, or upload a file.", paste: "⚡ Instant Paste & Read", upload: "📄 Upload PDF / EPUB / TXT", sample: "✨ Try Sample Text", ph: "Paste any article, website link (https://...), or book text here...", bio: "Bionic", size: "Size", start: "Start Focus Read →", spot: "🔦 Spotlight", guide: "🎨 Eye-Guide", listen: "🔊 Listen", key: "⚡ Key Lines", speed: "🚀 Speed", space: "👁 Spacing", zen: "⛶ Zen", copy: "📋 Copy", tipT: "💛 100% Free & Ad-Free for ADHD Minds", tipD: "Built to make reading effortless for everyone, everywhere.", tipB: "Support via USDT / USDC" },
+      ar: { dir: "rtl", sub: "قارئ بيوني ومسطرة تركيز مصممة لعقول ADHD بلا تشتت. الصق نصاً أو رابط مقال أو ارفع كتاب PDF / EPUB.", paste: "⚡ لصق وقراءة فوراً", upload: "📄 رفع PDF / EPUB / نص", sample: "✨ تجربة نص جاهز", ph: "الصق هنا أي مقال طويل أو رابط موقع (https://...) أو كتاب...", bio: "التظليل", size: "الخط", start: "ابدأ القراءة المركزة ←", spot: "🔦 مسطرة التركيز", guide: "🎨 تلوين السطر", listen: "🔊 استماع", key: "⚡ أهم الجمل", speed: "🚀 سرعة", space: "👁 تباعد", zen: "⛶ ملء الشاشة", copy: "📋 نسخ", tipT: "💛 مجاني 100% وبدون إعلانات لعقول ADHD", tipD: "صُمم لتسهيل القراءة والتركيز للجميع في كل مكان.", tipB: "دعم عبر USDT / USDC" },
+      es: { dir: "ltr", sub: "Lectura biónica y regla de enfoque para mentes TDAH. Pega texto, un enlace o sube un libro.", paste: "⚡ Pegar y Leer", upload: "📄 Subir PDF / EPUB / TXT", sample: "✨ Texto de Prueba", ph: "Pega cualquier artículo, enlace web (https://...) o texto aquí...", bio: "Biónico", size: "Tamaño", start: "Iniciar Lectura →", spot: "🔦 Enfoque", guide: "🎨 Guía Visual", listen: "🔊 Escuchar", key: "⚡ Ideas Clave", speed: "🚀 Velocidad", space: "👁 Espaciado", zen: "⛶ Zen", copy: "📋 Copiar", tipT: "💛 100% Gratis y sin anuncios", tipD: "Creado para hacer la lectura fácil para todos.", tipB: "Apoyar con USDT / USDC" },
+      fr: { dir: "ltr", sub: "Lecture bionique et règle de concentration pour esprits TDAH. Collez un texte, un lien ou un livre.", paste: "⚡ Coller et Lire", upload: "📄 Importer PDF / EPUB", sample: "✨ Texte Exemple", ph: "Collez un article, un lien web (https://...) ou un texte ici...", bio: "Bionique", size: "Taille", start: "Lire maintenant →", spot: "🔦 Focus", guide: "🎨 Guide Visuel", listen: "🔊 Écouter", key: "⚡ Points Clés", speed: "🚀 Vitesse", space: "👁 Espacement", zen: "⛶ Zen", copy: "📋 Copier", tipT: "💛 100% Gratuit et sans publicité", tipD: "Conçu pour rendre la lecture fluide pour tous.", tipB: "Soutenir via USDT / USDC" },
+      de: { dir: "ltr", sub: "Bionisches Lesen und Fokus-Lineal für ADHS-Köpfe. Text, Link einfügen oder Buch hochladen.", paste: "⚡ Einfügen & Lesen", upload: "📄 PDF / EPUB laden", sample: "✨ Beispieltext", ph: "Artikel, Weblink (https://...) oder Buchtext hier einfügen...", bio: "Bionisch", size: "Größe", start: "Fokus-Lesen starten →", spot: "🔦 Fokus", guide: "🎨 Lesehilfe", listen: "🔊 Vorlesen", key: "⚡ Kernaussagen", speed: "🚀 Tempo", space: "👁 Abstand", zen: "⛶ Zen", copy: "📋 Kopieren", tipT: "💛 100% Kostenlos & Werbefrei", tipD: "Entwickelt für müheloses Lesen überall.", tipB: "Unterstützen via USDT" },
+      pt: { dir: "ltr", sub: "Leitura biônica e régua de foco para mentes TDAH. Cole texto, link ou envie um livro.", paste: "⚡ Colar e Ler", upload: "📄 Enviar PDF / EPUB", sample: "✨ Texto Exemplo", ph: "Cole qualquer artigo, link (https://...) ou texto aqui...", bio: "Biônico", size: "Tamanho", start: "Iniciar Leitura →", spot: "🔦 Foco", guide: "🎨 Guia Visual", listen: "🔊 Ouvir", key: "⚡ Frases-Chave", speed: "🚀 Velocidade", space: "👁 Espaço", zen: "⛶ Zen", copy: "📋 Copiar", tipT: "💛 100% Gratuito e sem anúncios", tipD: "Feito para tornar a leitura leve para todos.", tipB: "Apoiar via USDT / USDC" },
+      it: { dir: "ltr", sub: "Lettura bionica e righello di messa a fuoco per menti ADHD. Incolla testo, link o carica un libro.", paste: "⚡ Incolla e Leggi", upload: "📄 Carica PDF / EPUB", sample: "✨ Testo di Prova", ph: "Incolla un articolo, link web (https://...) o testo qui...", bio: "Bionico", size: "Dimensione", start: "Inizia Lettura →", spot: "🔦 Focus", guide: "🎨 Guida Visiva", listen: "🔊 Ascolta", key: "⚡ Frasi Chiave", speed: "🚀 Velocità", space: "👁 Spaziatura", zen: "⛶ Zen", copy: "📋 Copia", tipT: "💛 100% Gratuito e senza pubblicità", tipD: "Creato per rendere la lettura semplice per tutti.", tipB: "Supporta con USDT" },
+      tr: { dir: "ltr", sub: "DEHB zihinleri için biyonik okuma ve odak cetveli. Metin, bağlantı yapıştırın veya kitap yükleyin.", paste: "⚡ Yapıştır ve Oku", upload: "📄 PDF / EPUB Yükle", sample: "✨ Örnek Metin", ph: "Makale, web bağlantısı (https://...) veya metni buraya yapıştırın...", bio: "Biyonik", size: "Boyut", start: "Odak Okumayı Başlat →", spot: "🔦 Odak", guide: "🎨 Göz Rehberi", listen: "🔊 Dinle", key: "⚡ Ana Cümleler", speed: "🚀 Hız", space: "👁 Boşluk", zen: "⛶ Zen", copy: "📋 Kopyala", tipT: "💛 %100 Ücretsiz ve Reklamsız", tipD: "Herkes için kolay okuma sağlamak amacıyla tasarlandı.", tipB: "USDT / USDC ile Destek" },
+      ru: { dir: "ltr", sub: "Бионическое чтение и линейка фокуса для СДВГ. Вставьте текст, ссылку или загрузите книгу.", paste: "⚡ Вставить и читать", upload: "📄 PDF / EPUB / TXT", sample: "✨ Пример текста", ph: "Вставьте статью, ссылку (https://...) или текст книги...", bio: "Бионика", size: "Размер", start: "Начать чтение →", spot: "🔦 Фокус", guide: "🎨 Подсветка", listen: "🔊 Слушать", key: "⚡ Главное", speed: "🚀 Скорость", space: "👁 Интервал", zen: "⛶ Дзен", copy: "📋 Копия", tipT: "💛 100% Бесплатно и без рекламы", tipD: "Создано для легкого и комфортного чтения.", tipB: "Поддержать USDT" },
+      hi: { dir: "ltr", sub: "ADHD मस्तिष्क के लिए बायोनिक रीडिंग और फोकस रूलर। टेक्स्ट, लिंक पेस्ट करें या किताब अपलोड करें।", paste: "⚡ पेस्ट करें और पढ़ें", upload: "📄 PDF / EPUB अपलोड", sample: "✨ नमूना पाठ", ph: "कोई भी लेख, वेबसाइट लिंक (https://...) या किताब का पाठ यहाँ पेस्ट करें...", bio: "बायोनिक", size: "आकार", start: "पढ़ना शुरू करें →", spot: "🔦 स्पॉटलाइट", guide: "🎨 आई-गाइड", listen: "🔊 सुनें", key: "⚡ मुख्य पंक्तियाँ", speed: "🚀 गति", space: "👁 अंतराल", zen: "⛶ ज़ेन", copy: "📋 कॉपी", tipT: "💛 100% निःशुल्क और विज्ञापन-मुक्त", tipD: "सभी के लिए पढ़ना आसान बनाने के लिए निर्मित।", tipB: "USDT से सहयोग करें" },
+      ja: { dir: "ltr", sub: "ADHDの脳のためのバイオニック読書＆フォーカスルーラー。テキスト、URL、電子書籍対応。", paste: "⚡ 貼り付けて読む", upload: "📄 PDF / EPUB 読込", sample: "✨ サンプル文", ph: "記事、Webリンク (https://...)、またはテキストを貼り付け...", bio: "強調度", size: "文字サイズ", start: "集中読書を開始 →", spot: "🔦 集中行", guide: "🎨 視線ガイド", listen: "🔊 音声朗読", key: "⚡ 要点抽出", speed: "🚀 速読", space: "👁 行間広め", zen: "⛶ 全画面", copy: "📋 コピー", tipT: "💛 100% 無料・広告なし", tipD: "すべての人に快適な読書体験を。", tipB: "USDT / USDC で支援" },
+      ko: { dir: "ltr", sub: "ADHD 두뇌를 위한 바이오닉 리딩 및 집중 눈금자. 텍스트, 링크 또는 전자책 업로드.", paste: "⚡ 붙여넣고 읽기", upload: "📄 PDF / EPUB 업로드", sample: "✨ 샘플 텍스트", ph: "기사, 웹 링크 (https://...) 또는 책 내용을 여기에 붙여넣으세요...", bio: "강조 강도", size: "글자 크기", start: "집중 읽기 시작 →", spot: "🔦 집중 줄", guide: "🎨 시선 가이드", listen: "🔊 듣기", key: "⚡ 핵심 요약", speed: "🚀 속독", space: "👁 간격 넓게", zen: "⛶ 전체화면", copy: "📋 복사", tipT: "💛 100% 무료 및 광고 없음", tipD: "모두를 위한 편안한 독서를 위해 만들어졌습니다.", tipB: "USDT / USDC 후원" }
     };
-    let focusIdx = 0, totalMins = 1, tldrActive = false;
+          let focusIdx = 0, totalMins = 1, tldrActive = false, speakerGender = 'female';
     function applyLang(lang) {
       const t = i18n[lang] || i18n.en;
       document.getElementById('app-main').dir = t.dir; document.getElementById('ui-sub').textContent = t.sub;
       document.getElementById('paste-btn').textContent = t.paste; document.getElementById('upload-txt').textContent = t.upload;
       document.getElementById('sample-btn').textContent = t.sample; document.getElementById('raw-text').placeholder = t.ph;
       document.getElementById('lbl-bio').textContent = t.bio; document.getElementById('lbl-size').textContent = t.size;
-      document.getElementById('start-btn').textContent = t.start; document.getElementById('tip-title').textContent = t.tipT;
+      document.getElementById('start-btn').textContent = t.start; document.getElementById('spot-btn').textContent = t.spot;
+      document.getElementById('grad-btn').textContent = t.guide; document.getElementById('tts-btn').textContent = t.listen;
+      document.getElementById('tldr-btn').textContent = t.key; document.getElementById('rsvp-open').textContent = t.speed;
+      document.getElementById('dys-btn').textContent = t.space; document.getElementById('zen-btn').textContent = t.zen;
+      document.getElementById('copy-btn').textContent = t.copy; document.getElementById('tip-title').textContent = t.tipT;
       document.getElementById('tip-desc').textContent = t.tipD; document.getElementById('tip-btn').textContent = t.tipB;
     }
     document.getElementById('lang-select').addEventListener('change', (e) => applyLang(e.target.value));
@@ -217,17 +219,16 @@
       document.body.dataset.ink = dot.dataset.ink;
       document.querySelectorAll('.ink-dot').forEach(d => d.classList.remove('active')); dot.classList.add('active');
     }));
-    function formatWord(w, ratio, idx) {
-      const gCls = 'g-' + (Math.floor(idx / 4) % 4);
-      if (ratio <= 15) return '<span class="w-tok ' + gCls + '">' + w + '</span>';
+          function formatWord(w, ratio, idx) {
+      if (ratio <= 15) return '<span class="w-tok">' + w + '</span>';
       if (/[\u0600-\u06FF]/.test(w)) {
         const step = ratio <= 30 ? 3 : (ratio <= 45 ? 2 : 1);
-        return ((idx % step === 0) && w.length >= 3) ? '<b class="w-tok b-bold ' + gCls + '">' + w + '</b>' : '<span class="w-tok b-dim ' + gCls + '">' + w + '</span>';
+        return ((idx % step === 0) && w.length >= 3) ? '<b class="w-tok b-bold">' + w + '</b>' : '<span class="w-tok b-dim">' + w + '</span>';
       }
       const len = w.replace(/[^a-zA-Z0-9\u00C0-\u024F\u0400-\u04FF]/g, '').length;
-      if (len <= 1) return '<b class="w-tok b-bold ' + gCls + '">' + w + '</b>';
+      if (len <= 1) return '<b class="w-tok b-bold">' + w + '</b>';
       const cut = ratio <= 30 ? 1 : Math.max(1, Math.round(len * (ratio / 100)));
-      return '<span class="w-tok ' + gCls + '"><b class="b-bold">' + w.slice(0, cut) + '</b><span class="b-dim">' + w.slice(cut) + '</span></span>';
+      return '<span class="w-tok"><b class="b-bold">' + w.slice(0, cut) + '</b><span class="b-dim">' + w.slice(cut) + '</span></span>';
     }
     function setFocusPara(idx) {
       const ps = document.querySelectorAll('#reader-output p');
@@ -278,7 +279,7 @@
       updateStarCount();
       document.getElementById('reader-card').style.display = 'block';
     }
-    document.addEventListener('keydown', (e) => {
+          document.addEventListener('keydown', (e) => {
       if (document.activeElement.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowDown') { e.preventDefault(); setFocusPara(focusIdx + 1); }
       if (e.key === 'ArrowUp') { e.preventDefault(); setFocusPara(focusIdx - 1); }
@@ -299,13 +300,19 @@
       catch { alert("Paste text inside the box and press Start Focus Read."); }
     });
     document.getElementById('file-btn').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
-        document.getElementById('read-stats').textContent = '⏳ Reading PDF...'; document.getElementById('reader-card').style.display = 'block';
+      const files = e.target.files; if (!files || !files.length) return;
+      const file = files[0], name = file.name.toLowerCase();
+      document.getElementById('read-stats').textContent = '⏳ Extracting book/file...'; document.getElementById('reader-card').style.display = 'block';
+      if (name.endsWith('.pdf') && window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
         const pdf = await pdfjsLib.getDocument(await file.arrayBuffer()).promise; let full = '';
         for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); full += c.items.map(s => s.str).join(' ') + '\n\n'; }
         document.getElementById('raw-text').value = full.trim() || 'This PDF contains scanned images without selectable text.'; processAndRender();
+      } else if (name.endsWith('.epub') && window.JSZip) {
+        const zip = await JSZip.loadAsync(await file.arrayBuffer()); let bookTxt = '';
+        const htmlFiles = Object.keys(zip.files).filter(f => /\.(x?html|htm)$/i.test(f)).sort();
+        for (const f of htmlFiles) { const rawHtml = await zip.files[f].async('string'); const doc = new DOMParser().parseFromString(rawHtml, 'text/html'); bookTxt += (doc.body.innerText || '').trim() + '\n\n'; }
+        document.getElementById('raw-text').value = bookTxt.trim() || 'Could not read EPUB chapters.'; processAndRender();
       } else { const r = new FileReader(); r.onload = ev => { document.getElementById('raw-text').value = ev.target.result; processAndRender(); }; r.readAsText(file); }
     });
     document.getElementById('bio-range').addEventListener('input', (e) => { document.getElementById('bio-val').textContent = e.target.value + '%'; processAndRender(); });
@@ -329,45 +336,69 @@
       const starred = Array.from(document.querySelectorAll('#reader-output p.starred')).map(p => '★ ' + p.innerText).join('\n\n');
       if (!starred) return alert('Double-click any paragraph first to star it!'); navigator.clipboard.writeText(starred); alert('Starred highlights copied!');
     });
-    let audioCtx = null, noiseNode = null;
+          let audioCtx = null, noiseNode = null, realAudio = new Audio(); realAudio.loop = true; realAudio.volume = 0.35;
+    const realSounds = {
+      rain: 'https://google.com',
+      fire: 'https://google.com',
+      ocean: 'https://google.com',
+      library: 'https://google.com'
+    };
     document.getElementById('ambient-select').addEventListener('change', (e) => {
       if (noiseNode) { noiseNode.disconnect(); noiseNode = null; }
+      realAudio.pause();
       const mode = e.target.value; if (mode === 'off') return;
+      if (realSounds[mode]) { realAudio.src = realSounds[mode]; realAudio.play().catch(() => {}); return; }
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const bufSize = 4096, node = audioCtx.createScriptProcessor(bufSize, 1, 1);
-      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,lastOut=0,phase=0;
+      const bufSize = 4096, node = audioCtx.createScriptProcessor(bufSize, 1, 1); let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,lastOut=0;
       node.onaudioprocess = (ev) => {
         const out = ev.outputBuffer.getChannelData(0);
         for (let i = 0; i < bufSize; i++) {
-          const w = Math.random() * 2 - 1; phase += 0.00004;
+          const w = Math.random() * 2 - 1;
           if (mode === 'brown') { lastOut = (lastOut + 0.02 * w) / 1.02; out[i] = lastOut * 0.14; }
-          else if (mode === 'pink' || mode === 'library') { b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980; out[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*(mode==='library'?0.012:0.03); b6=w*0.115926; }
-          else if (mode === 'green' || mode === 'rain') { lastOut = (lastOut + 0.08 * w) / 1.08; const drop = (mode==='rain' && Math.random() > 0.9985) ? (Math.random()*0.15) : 0; out[i] = lastOut * 0.09 + drop; }
-          else if (mode === 'fire') { lastOut = (lastOut + 0.03 * w) / 1.03; const crackle = Math.random() > 0.9992 ? (Math.random()*0.35 - 0.17) : 0; out[i] = lastOut * 0.08 + crackle; }
-          else if (mode === 'ocean') { lastOut = (lastOut + 0.03 * w) / 1.03; out[i] = lastOut * 0.14 * (0.4 + 0.6 * Math.abs(Math.sin(phase))); }
+          else { b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980; out[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.03; b6=w*0.115926; }
         }
       };
       node.connect(audioCtx.destination); noiseNode = node;
     });
-    function speakFromWord(startIdx) {
-      speechSynthesis.cancel();
-      const out = document.getElementById('reader-output'), toks = Array.from(out.querySelectorAll('.w-tok')); if (!toks.length) return;
-      const sliceText = toks.slice(startIdx).map(t => t.innerText).join(' ');
-      const utt = new SpeechSynthesisUtterance(sliceText), isAr = /[\u0600-\u06FF]/.test(sliceText); utt.lang = isAr ? 'ar-SA' : 'en-US';
-      const nat = speechSynthesis.getVoices().find(v => (isAr ? v.lang.startsWith('ar') : (v.lang === 'en-US' || v.lang === 'en-GB')) && /Natural|Online|Microsoft|Google/i.test(v.name));
-      if (nat) utt.voice = nat;
-      let wPtr = startIdx;
-      utt.onboundary = (ev) => { if (ev.name === 'word' && toks[wPtr]) { toks.forEach(t => t.classList.remove('spoken-word')); toks[wPtr++].classList.add('spoken-word'); } };
-      utt.onend = () => { toks.forEach(t => t.classList.remove('spoken-word')); document.getElementById('tts-btn').classList.remove('active'); };
-      document.getElementById('tts-btn').classList.add('active'); speechSynthesis.speak(utt);
+    function detectLangCode(txt) {
+      if (/[\u0600-\u06FF]/.test(txt)) return 'ar'; if (/[\u0400-\u04FF]/.test(txt)) return 'ru';
+      if (/[\u3040-\u30FF\u4E00-\u9FAF]/.test(txt)) return 'ja'; if (/[\uAC00-\uD7AF]/.test(txt)) return 'ko';
+      if (/[\u0900-\u097F]/.test(txt)) return 'hi';
+      return document.getElementById('lang-select').value === 'ar' ? 'en' : document.getElementById('lang-select').value;
+    }
+    document.getElementById('voice-gender').addEventListener('click', (e) => {
+      speakerGender = speakerGender === 'female' ? 'male' : 'female';
+      e.target.textContent = speakerGender === 'female' ? '👩' : '👨';
+    });
+    function speakParagraphs(pList, pIdx, wordOffset) {
+      if (pIdx >= pList.length) { document.querySelectorAll('.spoken-word').forEach(x => x.classList.remove('spoken-word')); document.getElementById('tts-btn').classList.remove('active'); return; }
+      const p = pList[pIdx], toks = Array.from(p.querySelectorAll('.w-tok')).slice(wordOffset);
+      if (!toks.length) { speakParagraphs(pList, pIdx + 1, 0); return; }
+      const txt = toks.map(t => t.innerText).join(' '), lang = detectLangCode(txt);
+      const utt = new SpeechSynthesisUtterance(txt); utt.lang = lang === 'ar' ? 'ar-SA' : (lang === 'en' ? 'en-US' : lang);
+      const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
+      const maleRx = /Male|David|Mark|Guy|Andrew|Brian|Naayf|Hamed|Tariq|Maged|Jorge|Paul|Stefan|Marco/i;
+      const femRx = /Female|Zira|Aria|Jenny|Salma|Zariyah|Laila|Mariam|Helena|Hortense|Hedda|Elsa/i;
+      const chosen = voices.find(v => (speakerGender === 'male' ? maleRx.test(v.name) : femRx.test(v.name))) || voices[0];
+      if (chosen) utt.voice = chosen;
+      let wPtr = 0;
+      utt.onboundary = (ev) => { if (ev.name === 'word' && toks[wPtr]) { document.querySelectorAll('.spoken-word').forEach(t => t.classList.remove('spoken-word')); toks[wPtr++].classList.add('spoken-word'); } };
+      utt.onend = () => speakParagraphs(pList, pIdx + 1, 0);
+      speechSynthesis.speak(utt);
     }
     document.getElementById('tts-btn').addEventListener('click', (e) => {
       if (speechSynthesis.speaking) { speechSynthesis.cancel(); document.querySelectorAll('.spoken-word').forEach(x => x.classList.remove('spoken-word')); e.target.classList.remove('active'); return; }
-      speakFromWord(0);
+      const ps = Array.from(document.querySelectorAll('#reader-output p')); if (!ps.length) return;
+      e.target.classList.add('active'); speakParagraphs(ps, 0, 0);
     });
     document.getElementById('reader-output').addEventListener('click', (e) => {
       const tok = e.target.closest('.w-tok');
-      if (tok && speechSynthesis.speaking) { const toks = Array.from(document.querySelectorAll('#reader-output .w-tok')); speakFromWord(toks.indexOf(tok)); }
+      if (tok && speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        const ps = Array.from(document.querySelectorAll('#reader-output p')), p = tok.closest('p');
+        const pIdx = ps.indexOf(p), wIdx = Array.from(p.querySelectorAll('.w-tok')).indexOf(tok);
+        speakParagraphs(ps, pIdx, wIdx);
+      }
     });
     document.getElementById('tip-btn').addEventListener('click', () => alert("Add your Binance USDT/USDC (BEP20) address here!"));
     let rsvpTimer = null, rsvpWords = [], rsvpIdx = 0;
