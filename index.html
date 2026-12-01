@@ -9,7 +9,7 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://cloudflare.com"></script>
   <style>
-    :root { --bg: #f6efe6; --surface: #fffcf7; --text: #2c2119; --muted: #756253; --accent: #d97757; --accent-soft: rgba(217,119,87,0.15); --border: #e5d8c8; --radius: 20px; --anchor-color: var(--text); --reader-font: 'Inter', 'IBM Plex Sans Arabic', sans-serif; }
+    :root { --bg: #f6efe6; --surface: #fffcf7; --text: #2c2119; --muted: #756253; --accent: #d97757; --accent-soft: rgba(217,119,87,0.15); --border: #e5d8c8; --radius: 20px; --anchor-color: var(--text); }
     body[data-brand="pebble"] { --accent: #d97757; --accent-soft: rgba(217,119,87,0.15); --radius: 22px; }
     body[data-brand="kestrel"] { --accent: #2563eb; --accent-soft: rgba(37,99,235,0.14); --radius: 10px; }
     body[data-brand="lighthouse"] { --accent: #15803d; --accent-soft: rgba(21,128,61,0.14); --radius: 14px; }
@@ -22,7 +22,7 @@
     body[data-ink="green"] { --anchor-color: #15803d; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif; line-height: 1.75; padding-bottom: 50px; transition: 0.25s; }
-    body.zen-mode header, body.zen-mode #input-card, body.zen-mode .box { display: none !important; }
+    body.zen-mode header, body.zen-mode #input-card, body.zen-mode #ui-sub, body.zen-mode .box { display: none !important; }
     body.zen-mode main { max-width: 780px; margin-top: 24px; }
     #progress-bar { position: fixed; top: 0; left: 0; height: 4px; width: 0%; background: var(--accent); z-index: 999; }
     header { max-width: 940px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -44,8 +44,8 @@
     .ruler-ticks { display: flex; justify-content: space-between; padding: 0 6px; font-size: 9px; color: var(--muted); opacity: 0.7; user-select: none; }
     input[type="range"] { accent-color: var(--accent); cursor: pointer; width: 120px; }
     #reader-card { display: none; }
-    #reader-output { font-family: var(--reader-font); font-size: 1.2rem; line-height: 1.95; }
-    #reader-output.serif-font { --reader-font: 'Merriweather', 'Amiri', serif; }
+    #reader-output { font-size: 1.2rem; line-height: 1.95; }
+    #reader-output.serif-font, #reader-output.serif-font * { font-family: 'Merriweather', 'Amiri', serif !important; }
     #reader-output.dyslexia { letter-spacing: 0.08em; word-spacing: 0.25em; line-height: 2.3; }
     #reader-output p { margin-bottom: 1.2em; padding: 8px 12px; border-radius: 10px; cursor: pointer; transition: 0.18s; }
     #reader-output p.starred { border-inline-start: 4px solid var(--accent); background: var(--accent-soft); opacity: 1 !important; }
@@ -61,7 +61,7 @@
     #rsvp-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; place-items: center; padding: 20px; }
     .rsvp-box { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 24px; padding: 30px; max-width: 480px; width: 100%; text-align: center; }
     #rsvp-word { font-size: 2.4rem; font-weight: 800; min-height: 70px; display: grid; place-items: center; margin: 18px 0; color: var(--accent); }
-    @media print { header, #input-card, .toolbar-hide, .box, #progress-bar { display: none !important; } body { background: #fff !important; color: #000 !important; } .card { border: none !important; box-shadow: none !important; } .spotlight p { opacity: 1 !important; background: none !important; } }
+    @media print { header, #input-card, #ui-sub, .toolbar-hide, .box, #progress-bar { display: none !important; } body { background: #fff !important; color: #000 !important; } .card { border: none !important; box-shadow: none !important; } .spotlight p { opacity: 1 !important; background: none !important; } }
   </style>
 </head>
 <body data-brand="pebble" data-mood="cedar" data-ink="classic">
@@ -119,7 +119,9 @@
         </div>
         <div class="row" style="margin:0; gap:4px;">
           <button type="button" class="pill active" id="spot-btn">🔦 Spotlight</button>
-          <button type="button" class="pill" id="grad-btn">🌈 Eye-Guide</button>
+          <button type="button" class="pill" id="grad-btn">🎨 Eye-Guide</button>
+          <button type="button" class="pill" id="font-dec">A-</button>
+          <button type="button" class="pill" id="font-inc">A+</button>
           <button type="button" class="pill" id="tts-btn">🔊 Listen</button>
           <button type="button" class="pill" id="noise-btn">🎧 Brown Noise</button>
           <button type="button" class="pill" id="tldr-btn">⚡ Key Lines</button>
@@ -131,6 +133,7 @@
           <button type="button" class="pill" id="print-btn">🖨 PDF</button>
         </div>
       </div>
+      <div id="tldr-banner" class="toolbar-hide" style="display:none; background:var(--accent-soft); padding:8px 12px; border-radius:10px; margin-bottom:12px; font-size:0.84rem; font-weight:700; color:var(--accent);">⚡ Key Summary Mode Active — Click "Key Lines" again to show full text.</div>
       <div id="reader-output" class="spotlight"></div>
       <div id="notes-bar" class="toolbar-hide" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span style="font-size:0.83rem; color:var(--accent); font-weight:700;" id="star-count">★ 0 Starred (Double-click any paragraph to highlight)</span>
@@ -223,15 +226,16 @@
     }
     function extractKeySentences(txt) {
       const sents = txt.match(/[^.!؟?\n]+[.!؟?]+/g) || txt.split(/\n+/);
-      if (sents.length <= 4) return txt;
+      if (sents.length <= 2) return '• ' + sents.join('\n\n• ');
       const freq = {};
       txt.toLowerCase().split(/\s+/).filter(w => w.length > 4).forEach(w => freq[w] = (freq[w] || 0) + 1);
       const scored = sents.map((s, i) => ({ s: s.trim(), i, score: s.toLowerCase().split(/\s+/).reduce((a, w) => a + (freq[w] || 0), 0) }));
-      return scored.sort((a, b) => b.score - a.score).slice(0, Math.min(5, Math.ceil(sents.length * 0.35))).sort((a, b) => a.i - b.i).map(x => '• ' + x.s).join('\n\n');
+      const take = Math.max(2, Math.min(5, Math.ceil(sents.length * 0.4)));
+      return scored.sort((a, b) => b.score - a.score).slice(0, take).sort((a, b) => a.i - b.i).map(x => '• ' + x.s).join('\n\n');
     }
     async function processAndRender() {
       let txt = document.getElementById('raw-text').value.trim();
-      if (!txt) return;
+      if (!txt) { document.getElementById('reader-card').style.display = 'none'; return; }
       if (/^https?:\/\/\S+$/i.test(txt)) {
         document.getElementById('read-stats').textContent = '⏳ Fetching...';
         document.getElementById('reader-card').style.display = 'block';
@@ -239,6 +243,7 @@
         catch (e) { alert('Could not fetch link automatically. Please paste the article text.'); return; }
       }
       localStorage.setItem('saved_reader_txt', txt);
+      document.getElementById('tldr-banner').style.display = tldrActive ? 'block' : 'none';
       const displayTxt = tldrActive ? extractKeySentences(txt) : txt;
       const ratio = +document.getElementById('bio-range').value, words = displayTxt.split(/\s+/).length;
       totalMins = Math.max(1, Math.round(words / 220));
@@ -262,6 +267,7 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); setFocusPara(focusIdx + 1); }
       if (e.key === 'ArrowUp') { e.preventDefault(); setFocusPara(focusIdx - 1); }
     });
+    document.getElementById('raw-text').addEventListener('input', processAndRender);
     document.getElementById('sample-btn').addEventListener('click', () => {
       document.getElementById('raw-text').value = "Reading long walls of text with an ADHD brain can feel overwhelming. Try Eye-Guide colors, Brown Noise, or Listen with live word tracking.\n\nالقراءة السريعة والمركزة لا تعني الاستعجال، بل تعني إزالة الضوضاء البصرية بخط عربي موحد ومريح للعين دون تشتت.";
       focusIdx = 0; tldrActive = false; document.getElementById('tldr-btn').classList.remove('active');
@@ -276,16 +282,20 @@
       catch { alert("Paste text inside the box and press Start Focus Read."); }
     });
     document.getElementById('file-btn').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files; if (!file) return;
       if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
+        document.getElementById('read-stats').textContent = '⏳ Reading PDF...';
+        document.getElementById('reader-card').style.display = 'block';
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
         const pdf = await pdfjsLib.getDocument(await file.arrayBuffer()).promise; let full = '';
         for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); full += c.items.map(s => s.str).join(' ') + '\n\n'; }
-        document.getElementById('raw-text').value = full || 'No extractable text found in this PDF.'; processAndRender();
+        document.getElementById('raw-text').value = full.trim() || 'No extractable text found in this scanned PDF.'; processAndRender();
       } else { const r = new FileReader(); r.onload = ev => { document.getElementById('raw-text').value = ev.target.result; processAndRender(); }; r.readAsText(file); }
     });
     document.getElementById('bio-range').addEventListener('input', (e) => { document.getElementById('bio-val').textContent = e.target.value + '%'; processAndRender(); });
     document.getElementById('size-range').addEventListener('input', (e) => { document.getElementById('size-val').textContent = e.target.value + 'px'; document.getElementById('reader-output').style.fontSize = e.target.value + 'px'; });
+    document.getElementById('font-dec').addEventListener('click', () => { const r = document.getElementById('size-range'); r.value = Math.max(14, +r.value - 2); r.dispatchEvent(new Event('input')); });
+    document.getElementById('font-inc').addEventListener('click', () => { const r = document.getElementById('size-range'); r.value = Math.min(30, +r.value + 2); r.dispatchEvent(new Event('input')); });
     document.getElementById('spot-btn').addEventListener('click', (e) => { document.getElementById('reader-output').classList.toggle('spotlight'); e.target.classList.toggle('active'); });
     document.getElementById('grad-btn').addEventListener('click', (e) => { document.getElementById('reader-output').classList.toggle('beeline-on'); e.target.classList.toggle('active'); });
     document.getElementById('font-btn').addEventListener('click', (e) => { document.getElementById('reader-output').classList.toggle('serif-font'); e.target.classList.toggle('active'); });
@@ -329,7 +339,7 @@
     let rsvpTimer = null, rsvpWords = [], rsvpIdx = 0;
     document.getElementById('rsvp-open').addEventListener('click', () => {
       rsvpWords = document.getElementById('raw-text').value.trim().split(/\s+/).filter(Boolean);
-      rsvpIdx = 0; document.getElementById('rsvp-word').textContent = rsvpWords[0] || 'Empty';
+      rsvpIdx = 0; document.getElementById('rsvp-word').textContent = rsvpWords || 'Empty';
       document.getElementById('rsvp-modal').style.display = 'grid';
     });
     document.getElementById('rsvp-toggle').addEventListener('click', (e) => {
@@ -347,8 +357,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       const p = new URLSearchParams(window.location.search), shared = p.get('url') || p.get('text') || p.get('title') || localStorage.getItem('saved_reader_txt');
       if (shared) { document.getElementById('raw-text').value = shared; processAndRender(); }
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});    });
   </script>
 </body>
 </html>
+
+
