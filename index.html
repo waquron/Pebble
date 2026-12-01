@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pebble — ADHD Bionic & Focus Reader</title>
+  <title>ADHD Bionic & Focus Reader</title>
   <script src="https://cloudflare.com"></script>
   <style>
     :root {
@@ -17,7 +17,7 @@
 
     body[data-mood="cedar"] { --bg: #f6efe6; --surface: #fffcf7; --text: #36281e; --muted: #7c6858; --border: #e5d8c8; }
     body[data-mood="fern"] { --bg: #eaf3ec; --surface: #f8fcf9; --text: #1c3324; --muted: #52705c; --border: #cfe0d4; }
-    body[data-mood="night"] { --bg: #131518; --surface: #1d2025; --text: #eef0f4; --muted: #9aa1ac; --border: #2d3139; }
+    body[data-mood="ebony"] { --bg: #131518; --surface: #1d2025; --text: #eef0f4; --muted: #9aa1ac; --border: #2d3139; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.7; padding-bottom: 50px; transition: 0.25s; }
@@ -42,7 +42,7 @@
     .spotlight p { opacity: 0.35; }
     .spotlight p.focused { opacity: 1; background: var(--accent-soft); }
     .b-bold { font-weight: 800; }
-    .b-dim { opacity: 0.82; }
+    .b-dim { opacity: 0.78; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 20px; }
     .box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; font-size: 0.88rem; }
   </style>
@@ -59,7 +59,7 @@
     <div class="pills" id="mood-pills">
       <button type="button" class="pill active" data-val="cedar">Cedar</button>
       <button type="button" class="pill" data-val="fern">Fern</button>
-      <button type="button" class="pill" data-val="night">Night</button>
+      <button type="button" class="pill" data-val="ebony">Ebony</button>
     </div>
   </header>
 
@@ -73,7 +73,7 @@
       </div>
       <textarea id="raw-text" placeholder="Paste any long article, study notes, or book chapter here (English or Arabic)..."></textarea>
       <div class="controls">
-        <label>Bionic: <input type="range" id="bio-range" min="30" max="60" value="45" /></label>
+        <label>Bionic: <input type="range" id="bio-range" min="15" max="60" value="35" /></label>
         <label>Size: <input type="range" id="size-range" min="16" max="26" value="19" /></label>
         <button type="button" class="btn" id="start-btn">Start Focus Read →</button>
       </div>
@@ -131,11 +131,16 @@
       });
     });
 
-    function formatWord(w, ratio) {
-      if (/[\u0600-\u06FF]/.test(w)) return w.length >= 4 ? `<span class="b-bold">${w}</span>` : `<span class="b-dim">${w}</span>`;
+    function formatWord(w, ratio, idx) {
+      if (ratio <= 15) return `<span>${w}</span>`;
+      if (/[\u0600-\u06FF]/.test(w)) {
+        const step = ratio < 35 ? 3 : (ratio < 50 ? 2 : 1);
+        const isAnchor = (idx % step === 0) && w.length >= 3;
+        return isAnchor ? `<span class="b-bold">${w}</span>` : `<span class="b-dim">${w}</span>`;
+      }
       const len = w.replace(/[^a-zA-Z0-9]/g, '').length;
       if (len <= 1) return `<span class="b-bold">${w}</span>`;
-      const cut = Math.max(1, Math.ceil(len * (ratio / 100)));
+      const cut = ratio <= 25 ? 1 : Math.max(1, Math.round(len * (ratio / 100)));
       return `<span class="b-bold">${w.slice(0, cut)}</span><span class="b-dim">${w.slice(cut)}</span>`;
     }
 
@@ -149,7 +154,8 @@
       const out = document.getElementById('reader-output');
       out.innerHTML = paras.map((p, i) => {
         const dir = /[\u0600-\u06FF]/.test(p) ? 'rtl' : 'ltr';
-        const html = p.split(/(\s+)/).map(t => /\s+/.test(t) ? t : formatWord(t, ratio)).join('');
+        let wIdx = 0;
+        const html = p.split(/(\s+)/).map(t => /\s+/.test(t) ? t : formatWord(t, ratio, wIdx++)).join('');
         return `<p dir="${dir}" class="${i === 0 ? 'focused' : ''}">${html}</p>`;
       }).join('');
       out.querySelectorAll('p').forEach(p => p.addEventListener('click', () => {
